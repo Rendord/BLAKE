@@ -40,6 +40,7 @@ jobs:
           - { os: ubuntu-latest, python: "3.11" }
           - { os: ubuntu-latest, python: "3.13" }
           - { os: macos-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }  # uses the libvips bundled in libs/
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
@@ -62,3 +63,15 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: uv sync
       - run: uv run pytest -v
+
+  # Single stable check name for branch protection, so the matrix can change without editing the rules.
+  ci-ok:
+    name: CI passed
+    if: always()
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every job succeeded
+        run: |
+          echo "lint=${{ needs.lint.result }} test=${{ needs.test.result }}"
+          [ "${{ needs.lint.result }}" = "success" ] && [ "${{ needs.test.result }}" = "success" ]
