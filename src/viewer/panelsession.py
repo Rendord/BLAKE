@@ -39,10 +39,13 @@ class TimeLineNode:
             node = node.next
 
     def calculateStrength(self):
+        # strength = position within the run of consecutive same-type ops.
+        # Must be reset to 1 when the run is broken (insert/remove in front of this node),
+        # otherwise a stale value keeps changing what the op renders.
         if isinstance(self.previous.op, type(self.op)):
             self.strength = self.previous.strength + 1
-        # else:
-        #     self.strength = 0 #not sure if we want removing an iteration to maintain a new order 
+        else:
+            self.strength = 1
 
     def findStartOfStack(self):
         node = self

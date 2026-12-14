@@ -23,3 +23,7 @@ dev = [
 
 [project.scripts]
 viewer = "viewer.app:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
