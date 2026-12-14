@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # uv.lock pins every package to Apple's internal index (pypi.apple.com), which GitHub runners cannot
+  # reach. Re-resolve against public PyPI in CI; this yields the same versions as the lock (checked).
+  UV_DEFAULT_INDEX: https://pypi.org/simple
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -21,7 +26,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-      - run: uv sync --locked
+      - run: uv sync
       - run: uv run ruff check src tests
 
   test:
@@ -55,5 +60,5 @@ jobs:
         with:
           enable-cache: true
           python-version: ${{ matrix.python }}
-      - run: uv sync --locked
+      - run: uv sync
       - run: uv run pytest -v
