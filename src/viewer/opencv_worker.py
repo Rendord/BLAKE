@@ -21,6 +21,10 @@ from .types import RenderJob
 #from viewer.panelsession import TimeLineNode
 
 
+class StaleTimelineError(LookupError):
+    """The requested history hash is no longer in the timeline (node removed/rehashed mid-render)."""
+
+
 class OpenCVWorker(QObject):
     controller: OpenCVController
     running: bool
@@ -52,7 +56,11 @@ class OpenCVWorker(QObject):
             if base_render is None:
                 base_render = self.renderQImage(job)
 
-            result = self.applyOperations(base_render, self.controller.timeline.current.history_hash)
+            try:
+                result = self.applyOperations(base_render, self.controller.timeline.current.history_hash)
+            except StaleTimelineError:
+                # The timeline changed under us; every mutation queues a fresh job, so drop this one.
+                continue
 
             image = (
             matLikeToQImage(result)
@@ -110,14 +118,17 @@ class OpenCVWorker(QObject):
         #print(str(self.controller.timeline.timeline_size))
 
         while node.history_hash != current_hash:
-            if node.next is not None:
-                node = node.next
-                #TODO refactor application of threshold strength!
-                if isinstance(node.op, ThresholdOp):
-                    img = self.applyOperations(base_img, node.findStartOfStack())
-                    img = node.op.apply(img, node.strength)
-                else: 
-                    img = node.op.apply(img, node.strength)
+            if node.next is None:
+                # Reached the end of the chain without finding the target: it was removed
+                # (or we are holding a detached node). Looping here would hang the worker forever.
+                raise StaleTimelineError(current_hash)
+            node = node.next
+            #TODO refactor application of threshold strength!
+            if isinstance(node.op, ThresholdOp):
+                img = self.applyOperations(base_img, node.findStartOfStack())
+                img = node.op.apply(img, node.strength)
+            else:
+                img = node.op.apply(img, node.strength)
 
         return img
         
