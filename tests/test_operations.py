@@ -6,10 +6,9 @@
 """
 import numpy as np
 import pytest
+from conftest import build_timeline, render
 
 from viewer.operations import InvertOp, MorphCloseOp, MorphOpenOp, ThresholdOp, VisOp
-
-from conftest import build_timeline, render
 
 
 # ------------------------------------------------------------ hand computed

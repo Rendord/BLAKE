@@ -8,13 +8,17 @@ import random
 
 import numpy as np
 import pytest
+from conftest import (
+    build_timeline,
+    cursor_position,
+    insert,
+    remove,
+    render,
+    strengths,
+)
 from PyQt6.QtGui import QImage
 
 from viewer.opencv_worker import matLikeToQImage
-
-from conftest import (
-    build_timeline, cursor_position, insert, op_names, remove, render, strengths,
-)
 
 T, I = ("Threshold",), ("Invert",)
 O13 = ("Morph Open", {"kernel_size": 13})

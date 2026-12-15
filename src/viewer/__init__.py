@@ -13,7 +13,7 @@ def _init_vips():
         #vips_modules = vips_bin / "vips-modules-8.18"
         
         print('-------------------------------------------')
-        print("binary_path: " + vips_bin)
+        print("binary_path: " + str(vips_bin))
         print('-------------------------------------------')
 
         

@@ -2,9 +2,7 @@
 import threading
 
 import numpy as np
-import pytest
-
-from conftest import build_timeline, cursor_position, insert, remove, render, strengths
+from conftest import build_timeline, insert, remove, render, strengths
 
 T, I = ("Threshold",), ("Invert",)
 O, C = ("Morph Open",), ("Morph Close",)
@@ -52,7 +50,7 @@ def _runs_to_completion(fn, seconds=2.0):
     def target():
         try:
             result["value"] = fn()
-        except Exception as e:           # raising is fine; hanging is not
+        except Exception as e:  # noqa: BLE001 - any exception is fine here; only a hang is a failure
             result["error"] = e
         done.set()
 

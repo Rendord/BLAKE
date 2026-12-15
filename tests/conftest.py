@@ -19,8 +19,8 @@ import cv2
 import numpy as np
 import pytest
 
-from viewer.operations import VisOp
 from viewer.opencv_worker import OpenCVWorker
+from viewer.operations import VisOp
 from viewer.panelsession import OperationTimeline
 
 HERE = Path(__file__).parent

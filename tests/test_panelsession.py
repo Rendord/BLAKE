@@ -1,9 +1,15 @@
 """OperationTimeline / TimeLineNode: structure, hashing, strength, cursor movement."""
 import pytest
+from conftest import (
+    build_timeline,
+    cursor_position,
+    insert,
+    op_names,
+    remove,
+    strengths,
+)
 
 from viewer import panelsession
-
-from conftest import build_timeline, cursor_position, insert, op_names, remove, strengths
 
 T, I = ("Threshold",), ("Invert",)
 O, C = ("Morph Open",), ("Morph Close",)

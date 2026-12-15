@@ -20,7 +20,7 @@ H, W = 48, 64
 
 
 def build() -> np.ndarray:
-    y, x = np.mgrid[0:H, 0:W]
+    _y, x = np.mgrid[0:H, 0:W]
     gray = (x * 255 // (W - 1)).astype(np.uint8)  # 0..255 gradient
     img = np.stack([gray, gray, gray], axis=-1)
 
