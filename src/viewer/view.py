@@ -47,8 +47,17 @@ class TimeLineContext(QWidget):
 
     def __init__(self, index, page_count):
         super().__init__()
-        self.layout = QHBoxLayout(self)
-        self.page_count = ExpandingTextLabel(f"Panel: {index + 1} / {page_count}")
+        self.layout = QHBoxLayout(self)    
+        self.panel_text = ExpandingTextLabel("Panel:")
+        self.page_count = ExpandingTextLabel(f"{index + 1}")
+        self.max_page = ExpandingTextLabel(f" / {page_count}")
+        fm = self.page_count.fontMetrics()
+        self.panel_text.setFixedWidth(fm.horizontalAdvance("Panel:") + 1)
+        self.page_count.setFixedWidth(fm.horizontalAdvance(f"{page_count}") + 1)
+        self.max_page.setFixedWidth(fm.horizontalAdvance(f" / {page_count}") + 1)
+        self.panel_text.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.page_count.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.max_page.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self.remove_op = ExpandingButton("-")
         self.remove_op.clicked.connect(self.remove)
         self.op_dropdown = QComboBox()
@@ -57,15 +66,17 @@ class TimeLineContext(QWidget):
         self.insert_op.clicked.connect(self.insert)
         self.iteration_idx = ExpandingTextLabel("Iteration: 0")
         self.iteration_idx.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        self.layout.addWidget(self.page_count, stretch=10)
+        page_box = QHBoxLayout();page_box.setSpacing(0);page_box.setContentsMargins(0, 0, 0, 0)
+        page_box.addWidget(self.panel_text);page_box.addWidget(self.page_count);page_box.addWidget(self.max_page)
+        self.layout.addLayout(page_box, stretch=10)
         self.layout.addWidget(self.remove_op, stretch=5)
         self.layout.addWidget(self.op_dropdown, stretch=70)
         self.layout.addWidget(self.insert_op, stretch=5)
         self.layout.addWidget(self.iteration_idx, stretch=10, alignment=Qt.AlignmentFlag.AlignRight)
 
     #TODO split UI into 2 labels 1 for page count and 1 for index
-    def updatePageCount(self, index: int, page_count: int):
-        self.page_count.setText(f"Panel: {index + 1} / {page_count}") 
+    def updatePageCount(self, index: int):
+        self.page_count.setText(f"{index + 1}") 
 
     def updateIteration(self, iteration: int):
         self.iteration_idx.setText(f"Iteration: {iteration}") 
@@ -154,7 +165,7 @@ class TimeLineApplicationView(QWidget):
             return 0
         
         self.index += 1
-        self.timeline_context.updatePageCount(self.index, self.page_count)
+        self.timeline_context.updatePageCount(self.index)
         self.request_page.emit(self.index)
 
     def onPrevious(self):
@@ -162,7 +173,7 @@ class TimeLineApplicationView(QWidget):
             return 0
         
         self.index -= 1
-        self.timeline_context.updatePageCount(self.index, self.page_count)
+        self.timeline_context.updatePageCount(self.index)
         self.request_page.emit(self.index)
 
     def onAscend(self):
